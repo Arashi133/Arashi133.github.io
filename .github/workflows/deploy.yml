@@ -21,17 +21,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # full history, used for page dates
-      - uses: actions/setup-node@v7
+      # Downloads Quartz, builds content/ and hands the site to GitHub Pages.
+      - uses: quartz-community/action@v1
         with:
-          node-version-file: .node-version
-          cache: npm
-      - run: npm ci
-      - run: npx quartz plugin install
-      - run: npx quartz build
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: public
+          quartz-version: 5.5.0
+          upload-pages-artifact: ${{ github.ref == 'refs/heads/main' }}
 
   # Pull requests only build; main also goes live.
   deploy:
