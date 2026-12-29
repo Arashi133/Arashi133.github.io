@@ -1,0 +1,14 @@
+{
+  "name": "python-chart",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs ```python chart code blocks and shows the Matplotlib figure",
+  "exports": { ".": "./dist/index.js" },
+  "quartz": {
+    "name": "python-chart",
+    "displayName": "Python chart",
+    "category": "transformer",
+    "defaultOrder": 15
+  }
+}

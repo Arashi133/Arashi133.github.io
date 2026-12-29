@@ -1,0 +1,14 @@
+{
+  "name": "jsxgraph",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turns ```jsxgraph code blocks into interactive diagrams",
+  "exports": { ".": "./dist/index.js" },
+  "quartz": {
+    "name": "jsxgraph",
+    "displayName": "JSXGraph",
+    "category": "transformer",
+    "defaultOrder": 15
+  }
+}
