@@ -1,14 +1,26 @@
 // Turns ```jsxgraph code blocks into interactive diagrams (https://jsxgraph.org).
 // Each block is JavaScript that can use `JXG` and `div` (the id of its own box).
+// Invalid JavaScript stops the build on GitHub. Other mistakes only show in the browser.
 
 const VERSION = "1.14.4"
 const INTEGRITY = "sha384-xgNpNYS3w/uD5lMz++hhIj3x2HYxQctfJXSD/Svz6wH885PMov8V964culEHq8Js"
 const CDN = `https://cdn.jsdelivr.net/npm/jsxgraph@${VERSION}/distrib`
 
-const toDiagrams = () => (tree) => {
+const checkSyntax = (code, place) => {
+  try {
+    new Function("JXG", "div", code)
+  } catch (error) {
+    const message = `Diagram in ${place}: ${error.message}`
+    if (process.env.CI) throw new Error(message)
+    console.warn(`Warning: ${message}`)
+  }
+}
+
+const toDiagrams = () => (tree, file) => {
   const walk = (node) => {
     if (node.type === "code" && node.lang === "jsxgraph") {
       const code = node.value
+      checkSyntax(code, `${file.path}, line ${node.position?.start.line}`)
       node.type = "paragraph"
       node.children = [{ type: "text", value: "Interactive diagram (needs JavaScript)" }]
       node.data = { hName: "div", hProperties: { className: ["jsxgraph-box"], "data-code": code } }

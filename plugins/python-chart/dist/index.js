@@ -1,5 +1,6 @@
 // Runs ```python chart code blocks when the site builds and shows the Matplotlib figure
 // in their place. Other ```python blocks stay as code.
+// A chart that fails stops the build on GitHub; elsewhere the page shows the error.
 
 import { execFile } from "node:child_process"
 import { fileURLToPath } from "node:url"
@@ -32,13 +33,17 @@ const toCharts = () => async (tree, file) => {
   walk(tree)
 
   for (const node of blocks) {
+    const line = node.position?.start.line
     let children
     try {
       const { svg, alt } = await run(node.value)
       const url = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
       children = [{ type: "image", url, alt }]
     } catch (error) {
-      console.warn(`Warning: Python chart in ${file.path}: ${error.message}`)
+      if (process.env.CI) {
+        throw new Error(`Python chart in ${file.path}, line ${line}: ${error.message}`)
+      }
+      console.warn(`Warning: Python chart in ${file.path}, line ${line}: ${error.message}`)
       children = [{ type: "text", value: `Chart error: ${error.message}` }]
     }
     node.type = "paragraph"
